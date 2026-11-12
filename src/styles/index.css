@@ -1,0 +1,52 @@
+@import './fonts.css';
+@import './tailwind.css';
+@import './theme.css';
+
+html, body, #root {
+	min-height: 100%;
+}
+
+* {
+	box-sizing: border-box;
+}
+
+::selection {
+	background: #EEF1FB;
+	color: #000D61;
+}
+
+::-webkit-scrollbar {
+	width: 4px;
+	height: 4px;
+}
+
+::-webkit-scrollbar-track {
+	background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+	background: rgba(0, 13, 97, 0.12);
+	border-radius: 2px;
+}
+
+@layer components {
+	.rounded-lg,
+	.rounded-xl,
+	.rounded-2xl {
+		border-radius: 5px;
+	}
+
+	.shadow-sm {
+		box-shadow: 0 1px 2px rgba(0, 13, 97, 0.035);
+	}
+
+	button {
+		letter-spacing: 0.005em;
+	}
+
+	input:not([type='checkbox']):not([type='radio']),
+	textarea,
+	select {
+		border-radius: 5px;
+	}
+}
