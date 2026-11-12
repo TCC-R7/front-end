@@ -19,8 +19,17 @@
 5. Rode a inicialização do banco:
    - node server/db/init.js
 
+   Para preencher os gráficos com dados demonstrativos distribuídos pelos últimos 12 meses:
+   - node server/db/seed-dashboard.js
+
+   Por padrão, os dados são inseridos somente para `empresa-ana`. Para escolher outra empresa, configure `DASHBOARD_SEED_COMPANY_SLUG` antes de executar o comando.
+
    Usuário padrão de login:
    - E-mail: ana.ribeiro@empresa.com.br
+   - Senha: password
+
+   Usuário de teste:
+   - E-mail: carlos.mendes@empresa.com.br
    - Senha: password
 
 6. Inicie a API:
@@ -28,6 +37,8 @@
 
 7. Inicie o frontend:
    - npm run dev
+
+As análises avulsas e em lote enviam requisições para `POST /match` no serviço configurado em `VITE_MATCHER_URL`.
 
 ## Estrutura de banco
 

@@ -1,5 +1,12 @@
 CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
 
+CREATE TABLE IF NOT EXISTS companies (
+  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  name VARCHAR(150) NOT NULL,
+  slug VARCHAR(100) UNIQUE NOT NULL,
+  created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+);
+
 CREATE TABLE IF NOT EXISTS users (
   id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
   name VARCHAR(150) NOT NULL,
@@ -8,6 +15,7 @@ CREATE TABLE IF NOT EXISTS users (
   role VARCHAR(50) NOT NULL DEFAULT 'recruiter',
   department VARCHAR(100) NOT NULL DEFAULT 'Recursos Humanos',
   phone VARCHAR(30),
+  company_id UUID REFERENCES companies(id) ON DELETE RESTRICT,
   created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
   updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
 );
@@ -25,6 +33,7 @@ CREATE TABLE IF NOT EXISTS jobs (
   applicants_count INTEGER NOT NULL DEFAULT 0,
   deadline DATE,
   created_by UUID REFERENCES users(id) ON DELETE SET NULL,
+  company_id UUID REFERENCES companies(id) ON DELETE CASCADE,
   created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
   updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
 );
@@ -32,6 +41,7 @@ CREATE TABLE IF NOT EXISTS jobs (
 CREATE TABLE IF NOT EXISTS resumes (
   id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
   full_name VARCHAR(150) NOT NULL,
+  cpf VARCHAR(14),
   email VARCHAR(255) NOT NULL,
   role VARCHAR(150) NOT NULL,
   experience_years INTEGER NOT NULL DEFAULT 0,
@@ -42,7 +52,17 @@ CREATE TABLE IF NOT EXISTS resumes (
   analysis TEXT,
   created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
   updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+  ,company_id UUID REFERENCES companies(id) ON DELETE CASCADE
 );
+
+ALTER TABLE resumes ADD COLUMN IF NOT EXISTS cpf VARCHAR(14);
+ALTER TABLE resumes ADD COLUMN IF NOT EXISTS original_name VARCHAR(255);
+ALTER TABLE resumes ADD COLUMN IF NOT EXISTS pdf_data BYTEA;
+ALTER TABLE resumes ADD COLUMN IF NOT EXISTS extracted_text TEXT;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS company_id UUID REFERENCES companies(id) ON DELETE RESTRICT;
+ALTER TABLE jobs ADD COLUMN IF NOT EXISTS company_id UUID REFERENCES companies(id) ON DELETE CASCADE;
+ALTER TABLE resumes ADD COLUMN IF NOT EXISTS company_id UUID REFERENCES companies(id) ON DELETE CASCADE;
+ALTER TABLE activity_logs ADD COLUMN IF NOT EXISTS company_id UUID REFERENCES companies(id) ON DELETE CASCADE;
 
 CREATE TABLE IF NOT EXISTS activity_logs (
   id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -55,3 +75,7 @@ CREATE TABLE IF NOT EXISTS activity_logs (
 CREATE INDEX IF NOT EXISTS idx_jobs_status ON jobs(status);
 CREATE INDEX IF NOT EXISTS idx_resumes_status ON resumes(status);
 CREATE INDEX IF NOT EXISTS idx_resumes_job_id ON resumes(job_id);
+CREATE INDEX IF NOT EXISTS idx_users_company_id ON users(company_id);
+CREATE INDEX IF NOT EXISTS idx_jobs_company_id ON jobs(company_id);
+CREATE INDEX IF NOT EXISTS idx_resumes_company_id ON resumes(company_id);
+CREATE INDEX IF NOT EXISTS idx_activity_logs_company_id ON activity_logs(company_id);
